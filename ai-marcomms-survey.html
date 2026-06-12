@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Using AI in marcomms — workshop survey readout</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root{
+    --ink:#16181D;
+    --ink-soft:#42464F;
+    --ink-faint:#8B909B;
+    --paper:#FBFAF7;
+    --card:#FFFFFF;
+    --line:#E7E3DA;
+    --accent:#E8552D;
+    --accent-soft:#FBE7DF;
+    /* diverging Likert scale: disagree -> neutral -> agree */
+    --sd:#B23A2E;   /* strongly disagree */
+    --d:#E08A6E;    /* disagree */
+    --n:#D8D3C7;    /* neutral */
+    --a:#7FA98C;    /* agree */
+    --sa:#3F7355;   /* strongly agree */
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--paper);color:var(--ink);
+    font-family:"Inter",-apple-system,system-ui,sans-serif;
+    font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1120px;margin:0 auto;padding:0 28px}
+
+  /* Header */
+  header{padding:64px 0 40px;border-bottom:2px solid var(--ink)}
+  .eyebrow{font-family:"Space Grotesk";font-size:13px;letter-spacing:.16em;
+    text-transform:uppercase;color:var(--accent);font-weight:600;margin:0 0 16px}
+  h1{font-family:"Space Grotesk";font-weight:700;font-size:clamp(32px,5vw,52px);
+    line-height:1.05;letter-spacing:-.02em;margin:0 0 14px;max-width:18ch}
+  .sub{font-size:18px;color:var(--ink-soft);max-width:60ch;margin:0}
+  .meta{margin-top:26px;display:flex;flex-wrap:wrap;gap:28px;
+    font-family:"Space Grotesk";font-size:14px;color:var(--ink-faint)}
+  .meta b{color:var(--ink);font-weight:600}
+
+  /* Headline stats */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;
+    background:var(--line);border:1px solid var(--line);margin:0 0 8px}
+  .stat{background:var(--card);padding:26px 22px}
+  .stat .num{font-family:"Space Grotesk";font-weight:700;font-size:42px;
+    line-height:1;letter-spacing:-.02em}
+  .stat .num .accent{color:var(--accent)}
+  .stat .lab{margin-top:8px;font-size:13.5px;color:var(--ink-soft);line-height:1.4}
+
+  section{padding:52px 0;border-bottom:1px solid var(--line)}
+  .sec-head{display:flex;align-items:baseline;gap:14px;margin:0 0 6px}
+  .sec-num{font-family:"Space Grotesk";font-weight:600;font-size:14px;color:var(--accent)}
+  h2{font-family:"Space Grotesk";font-weight:600;font-size:24px;letter-spacing:-.01em;margin:0}
+  .lede{color:var(--ink-soft);max-width:64ch;margin:10px 0 30px;font-size:16px}
+  .lede b{color:var(--ink);font-weight:600}
+
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:32px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:24px}
+  .panel h3{font-family:"Space Grotesk";font-weight:600;font-size:15px;margin:0 0 18px;color:var(--ink)}
+  .chart-box{position:relative;height:260px}
+  .chart-tall{height:300px}
+  .chart-wide{height:340px}
+
+  /* Likert legend */
+  .legend{display:flex;flex-wrap:wrap;gap:14px 20px;margin:22px 0 4px;
+    font-size:12.5px;color:var(--ink-soft)}
+  .legend span{display:inline-flex;align-items:center;gap:7px}
+  .swatch{width:13px;height:13px;border-radius:3px;display:inline-block}
+
+  /* Verbatim cards */
+  .quotes{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .quote{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--accent);
+    border-radius:8px;padding:20px 22px}
+  .quote p{margin:0;font-size:15.5px;line-height:1.5}
+  .quote .tag{font-family:"Space Grotesk";font-size:11px;letter-spacing:.1em;
+    text-transform:uppercase;color:var(--accent);font-weight:600;margin:0 0 9px}
+  .tags{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+  .pill{font-family:"Space Grotesk";font-size:13px;background:var(--accent-soft);
+    color:#A23A1F;border-radius:999px;padding:6px 14px;font-weight:500}
+  .pill b{font-weight:700}
+
+  footer{padding:40px 0 64px;color:var(--ink-faint);font-size:13px}
+  footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+
+  @media(max-width:820px){
+    .stats{grid-template-columns:1fr 1fr}
+    .grid2,.quotes{grid-template-columns:1fr}
+    header{padding:44px 0 32px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <p class="eyebrow">Headland · Internal workshop</p>
+    <h1>Using AI in marcomms</h1>
+    <p class="sub">A pre-session pulse check on how the team uses generative AI today — where confidence sits, what's holding people back, and where they want to go next.</p>
+    <div class="meta">
+      <span><b>9</b> responses</span>
+      <span>Collected <b>10–12 June 2026</b></span>
+      <span>Anonymous</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="stats">
+    <div class="stat">
+      <div class="num"><span class="accent">6</span>/9</div>
+      <div class="lab">use generative AI daily or more often</div>
+    </div>
+    <div class="stat">
+      <div class="num"><span class="accent">7</span>/9</div>
+      <div class="lab">want to use it more than they do today</div>
+    </div>
+    <div class="stat">
+      <div class="num"><span class="accent">8</span>/9</div>
+      <div class="lab">flag accuracy &amp; hallucinations as a barrier</div>
+    </div>
+    <div class="stat">
+      <div class="num"><span class="accent">3</span>/9</div>
+      <div class="lab">feel confident; the rest sit neutral or lower</div>
+    </div>
+  </div>
+</div>
+
+<!-- 1 — Usage & confidence -->
+<section>
+  <div class="wrap">
+    <div class="sec-head"><span class="sec-num">01</span><h2>Usage &amp; confidence</h2></div>
+    <p class="lede">Adoption is already high — two thirds reach for AI <b>daily or more</b> — but that hasn't translated into self-assured users. <b>Confidence lags behind frequency</b>, clustering around neutral.</p>
+    <div class="grid2">
+      <div class="panel">
+        <h3>How often do you use generative AI at work?</h3>
+        <div class="chart-box"><canvas id="freqChart"></canvas></div>
+      </div>
+      <div class="panel">
+        <h3>How confident do you feel using it effectively?</h3>
+        <div class="chart-box"><canvas id="confChart"></canvas></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 — Use cases -->
+<section>
+  <div class="wrap">
+    <div class="sec-head"><span class="sec-num">02</span><h2>What people use it for</h2></div>
+    <p class="lede">Use is concentrated in the writing and thinking end of the workflow. <b>Drafting and editing</b> leads, followed by research and ideation. Visual, review and audience-testing applications are still edge cases.</p>
+    <div class="panel">
+      <h3>Primary use cases <span style="color:var(--ink-faint);font-weight:400">(respondents could select several)</span></h3>
+      <div class="chart-box chart-wide"><canvas id="useChart"></canvas></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 — Barriers -->
+<section>
+  <div class="wrap">
+    <div class="sec-head"><span class="sec-num">03</span><h2>Barriers to using AI</h2></div>
+    <p class="lede">Trust is the headline concern. <b>Accuracy, data privacy and ethics</b> draw the most agreement, while <b>access and resistance to new tools are not the problem</b> — people want to use it, they want to trust it more. Bars read left (disagree) to right (agree).</p>
+    <div class="panel">
+      <h3>"How would you rate the following as barriers?"</h3>
+      <div class="chart-box chart-tall"><canvas id="barrierChart"></canvas></div>
+      <div class="legend">
+        <span><i class="swatch" style="background:var(--sd)"></i>Strongly disagree</span>
+        <span><i class="swatch" style="background:var(--d)"></i>Disagree</span>
+        <span><i class="swatch" style="background:var(--n)"></i>Neutral</span>
+        <span><i class="swatch" style="background:var(--a)"></i>Agree</span>
+        <span><i class="swatch" style="background:var(--sa)"></i>Strongly agree</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 — Appetite -->
+<section>
+  <div class="wrap">
+    <div class="sec-head"><span class="sec-num">04</span><h2>Appetite for more</h2></div>
+    <p class="lede">There's a clear runway. Nobody wants to use AI <b>less</b> — seven of nine are keen or interested in doing more, and only two are neutral.</p>
+    <div class="grid2">
+      <div class="panel">
+        <h3>Would you like to use generative AI more?</h3>
+        <div class="chart-box"><canvas id="moreChart"></canvas></div>
+      </div>
+      <div class="panel">
+        <h3>What people named to explore next</h3>
+        <div class="tags" style="margin-top:2px">
+          <span class="pill"><b>Data analysis</b> ×3</span>
+          <span class="pill">Video generation</span>
+          <span class="pill">AI video editing tools</span>
+          <span class="pill">Design on brand assets</span>
+          <span class="pill">Detecting AI-written copy</span>
+        </div>
+        <p style="color:var(--ink-soft);font-size:14.5px;margin-top:22px;line-height:1.5">
+          Data analysis is the single most-requested capability. Beyond that, interest splits between
+          <b style="color:var(--ink)">creative production</b> (video and on-brand design) and a
+          <b style="color:var(--ink)">verification</b> need — spotting AI-generated content coming in from outside.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 — Verbatim -->
+<section style="border-bottom:none">
+  <div class="wrap">
+    <div class="sec-head"><span class="sec-num">05</span><h2>In their words</h2></div>
+    <p class="lede">Open responses on tools and capabilities people want to explore further.</p>
+    <div class="quotes">
+      <div class="quote">
+        <p class="tag">Verification</p>
+        <p>"Not a tool as such, but how can we ensure that drafted commentary content that comes across our desk from elsewhere (op-eds, for example) isn't all AI-hallucinated nonsense?"</p>
+      </div>
+      <div class="quote">
+        <p class="tag">Creative production</p>
+        <p>"AI video tools for editing videos."</p>
+      </div>
+      <div class="quote">
+        <p class="tag">Capability</p>
+        <p>"Video generation, data analysis."</p>
+      </div>
+      <div class="quote">
+        <p class="tag">Design</p>
+        <p>"Design on brand assets."</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>Using AI in marcomms — Headland workshop survey · n = 9</span>
+    <span>Prepared June 2026</span>
+  </div>
+</footer>
+
+<script>
+const INK="#16181D", SOFT="#42464F", FAINT="#8B909B", LINE="#E7E3DA", ACCENT="#E8552D";
+const SCALE={sd:"#B23A2E",d:"#E08A6E",n:"#D8D3C7",a:"#7FA98C",sa:"#3F7355"};
+
+Chart.defaults.font.family="'Inter', sans-serif";
+Chart.defaults.font.size=13;
+Chart.defaults.color=SOFT;
+Chart.defaults.plugins.legend.display=false;
+
+const gridX={grid:{color:LINE,drawTicks:false},border:{display:false},ticks:{precision:0,stepSize:1}};
+const noGridY={grid:{display:false},border:{display:false}};
+
+// 1a — frequency
+new Chart(document.getElementById('freqChart'),{
+  type:'bar',
+  data:{labels:['Multiple times a day','Daily','Weekly','Rarely'],
+    datasets:[{data:[3,3,2,1],backgroundColor:ACCENT,borderRadius:5,barThickness:30}]},
+  options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+    scales:{x:{...gridX,max:4},y:noGridY},
+    plugins:{tooltip:{callbacks:{label:c=>c.parsed.x+' of 9'}}}}
+});
+
+// 1b — confidence
+new Chart(document.getElementById('confChart'),{
+  type:'bar',
+  data:{labels:['Confident','Slightly confident','Neutral','Not confident at all'],
+    datasets:[{data:[2,2,4,1],
+      backgroundColor:[SCALE.sa,SCALE.a,SCALE.n,SCALE.sd],borderRadius:5,barThickness:30}]},
+  options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+    scales:{x:{...gridX,max:5},y:noGridY},
+    plugins:{tooltip:{callbacks:{label:c=>c.parsed.x+' of 9'}}}}
+});
+
+// 2 — use cases
+new Chart(document.getElementById('useChart'),{
+  type:'bar',
+  data:{labels:['Drafting & editing materials','Research & information gathering',
+    'Creativity, brainstorming & ideation','Upskilling yourself','Creating visuals',
+    'Content review','Testing engagement approaches'],
+    datasets:[{data:[7,6,5,3,1,1,1],backgroundColor:ACCENT,borderRadius:5,barThickness:26}]},
+  options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+    scales:{x:{...gridX,max:8},y:noGridY},
+    plugins:{tooltip:{callbacks:{label:c=>c.parsed.x+' of 9 selected this'}}}}
+});
+
+// 3 — barriers (diverging stacked, ordered most-agreed first)
+const barrierLabels=['Accuracy / hallucinations','Concerns about data privacy',
+  'Ethical concerns (fairness, bias)','Lack of training or knowledge',
+  'Difficulty accessing the tools','General resistance to new tools'];
+// counts per item: [SD, D, N, A, SA]
+const counts={
+  'Accuracy / hallucinations':[0,0,1,5,3],
+  'Concerns about data privacy':[0,0,2,4,3],
+  'Ethical concerns (fairness, bias)':[0,2,2,4,1],
+  'Lack of training or knowledge':[0,1,3,5,0],
+  'Difficulty accessing the tools':[1,4,2,1,1],
+  'General resistance to new tools':[2,5,1,1,0]
+};
+const order=['sd','d','n','a','sa'];
+const colors={sd:SCALE.sd,d:SCALE.d,n:SCALE.n,a:SCALE.a,sa:SCALE.sa};
+const names={sd:'Strongly disagree',d:'Disagree',n:'Neutral',a:'Agree',sa:'Strongly agree'};
+const stackData=order.map(k=>({
+  label:names[k],backgroundColor:colors[k],borderRadius:2,barThickness:24,
+  data:barrierLabels.map(l=>counts[l][order.indexOf(k)])
+}));
+new Chart(document.getElementById('barrierChart'),{
+  type:'bar',
+  data:{labels:barrierLabels,datasets:stackData},
+  options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+    scales:{x:{stacked:true,...gridX,max:9},y:{stacked:true,...noGridY}},
+    plugins:{tooltip:{callbacks:{label:c=>c.dataset.label+': '+c.parsed.x}}}}
+});
+
+// 4 — appetite
+new Chart(document.getElementById('moreChart'),{
+  type:'doughnut',
+  data:{labels:["I'd be interested in using it more","I'm very keen to use it more","I'm neutral"],
+    datasets:[{data:[4,3,2],backgroundColor:[ACCENT,'#C23E1D',SCALE.n],borderColor:'#fff',borderWidth:3}]},
+  options:{responsive:true,maintainAspectRatio:false,cutout:'58%',
+    plugins:{legend:{display:true,position:'bottom',
+      labels:{boxWidth:12,boxHeight:12,padding:14,font:{size:12.5}}},
+      tooltip:{callbacks:{label:c=>c.label+': '+c.parsed+' of 9'}}}}
+});
+</script>
+</body>
+</html>
